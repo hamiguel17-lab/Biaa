@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nossa Amizade ❤️</title>
+    <style>
+        @media print { body { display: none; } }
+        body { 
+            -webkit-user-select: none; user-select: none;
+            background-color: #000; color: white; font-family: 'Segoe UI', sans-serif; margin: 0; 
+            overflow-x: hidden; height: 100vh;
+        }
+
+        /* Foto de fundo (inicialmente invisível) */
+        #bg-image {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://i.ibb.co/1WDgdtq/Screenshot-20260222-022125-Instagram.jpg');
+            background-size: cover; background-position: center;
+            opacity: 0; /* Começa em 0 */
+            transition: opacity 1.5s ease; /* Transição suave ao aparecer */
+            z-index: -1;
+        }
+
+        #login-screen, #quiz-screen, #admin-screen, #friend-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        #quiz-screen, #admin-screen, #friend-screen, #main-content { display: none; }
+
+        .container-box {
+            text-align: center; padding: 30px; border: 2px solid #ff4d4d;
+            border-radius: 15px; background: rgba(0, 0, 0, 0.85);
+            box-shadow: 0 0 25px rgba(255, 77, 77, 0.4); max-width: 400px; width: 90%;
+        }
+
+        h1, h2, h3 { color: #ff4d4d; text-transform: lowercase; text-shadow: 2px 2px 4px #000; }
+
+        input {
+            padding: 12px; border-radius: 8px; border: 1px solid #ff4d4d;
+            background: #000; color: white; width: 200px; text-align: center; outline: none;
+        }
+
+        button {
+            margin-top: 15px; padding: 10px 25px; background-color: #ff4d4d;
+            color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+
+        .quiz-option, .final-option {
+            display: block; width: 100%; padding: 12px; margin: 10px 0;
+            background: rgba(0,0,0,0.9); border: 1px solid #ff4d4d; color: white;
+            border-radius: 8px; cursor: pointer; transition: 0.3s;
+        }
+
+        .correct { background-color: #28a745 !important; }
+        .wrong { background-color: #dc3545 !important; }
+
+        #main-content { flex-direction: column; align-items: center; padding: 50px 20px; text-align: center; }
+        .mural { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 100%; max-width: 1000px; margin-top: 20px; }
+        .foto-card { border: 3px solid #ff4d4d; border-radius: 15px; overflow: hidden; height: 500px; background: #000; }
+        .foto-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        
+        .mensagem { 
+            background: rgba(0, 0, 0, 0.8); border-left: 5px solid #ff4d4d;
+            padding: 20px; margin: 30px 0; font-style: italic; border-radius: 0 10px 10px 0;
+            max-width: 800px; text-align: justify; line-height: 1.6;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="bg-image"></div>
+
+    <div id="login-screen">
+        <div class="container-box">
+            <h2>acesso ❤️</h2>
+            <input type="text" id="password" placeholder="tem senha boba">
+            <br>
+            <button onclick="checkPassword()">entrar</button>
+            <p id="hint-text" style="color: #ffb3b3; margin-top: 15px; font-weight: bold; display: none;"></p>
+        </div>
+    </div>
+
+    <div id="friend-screen" style="overflow-y: auto;">
+        <h1 style="margin-top: 50px;">nossas fotos 📸</h1>
+        <div class="mural" id="friend-mural" style="padding: 20px;"></div>
+        <button onclick="location.reload()" style="margin-bottom: 50px;">sair</button>
+    </div>
+
+    <div id="quiz-screen">
+        <div class="container-box">
+            <h3 id="quiz-question">pergunta</h3>
+            <div id="quiz-options"></div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <h1>nossa história ❤️</h1>
+        <div class="mensagem">
+            <p>"passamos por tantos momentos juntos, né? dos dias de risadas intermináveis e planos bobos, até aqueles dias cinzas onde o silêncio falou mais alto. passar por aquele tempo sem nos falar foi difícil, parecia que faltava uma parte da rotina, mas ver que conseguimos voltar e reconstruir nossa amizade mostra o quanto ela é real. entre erros e acertos, os momentos bons sempre pesaram mais. que bom que você voltou."</p>
+        </div>
+        <div class="mural" id="mural-fotos"></div>
+        <div class="pergunta-final" style="margin-top: 50px; width: 90%; max-width: 500px;">
+            <h3>quer voltar a ser minha melhor amiga?</h3>
+            <div style="display: flex; gap: 15px;">
+                <button class="final-option" style="flex:1;" onclick="saveResponse('sim')">sim</button>
+                <button class="final-option" style="flex:1;" onclick="saveResponse('não')">não</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-screen">
+        <div class="container-box">
+            <h3>respostas (admin)</h3>
+            <div id="admin-list" style="max-height: 300px; overflow-y: auto; text-align: left; margin-top: 10px;"></div>
+            <button onclick="location.reload()">voltar</button>
+        </div>
+    </div>
+
+    <script>
+        const photoData = [
+            "https://i.ibb.co/1WDgdtq/Screenshot-20260222-022125-Instagram.jpg",
+            "https://i.ibb.co/8n60p6md/Screenshot-20260222-022100-Instagram.jpg",
+            "https://i.ibb.co/JF83ywR1/Screenshot-20260222-022032-Instagram.jpg",
+            "https://i.ibb.co/Kxpw7xnD/Screenshot-20260222-021942-Instagram.jpg",
+            "https://i.ibb.co/Y4ZPmsKy/Screenshot-20260222-021849-Instagram.jpg",
+            "https://i.ibb.co/xKGqgKr9/Screenshot-20260222-021816-Instagram.jpg"
+        ];
+
+        let errorCount = 0;
+        let currentQuestion = 0;
+        const quizData = [
+            { q: "por que você é minha melhor amiga?", options: ["porque a gente se dá bem", "porque posso confiar em você para tudo que precisar", "porque nossas conversas são boas", "porque você me entende"], correctIndex: 1 },
+            { q: "amigas mulheres depois da briga...", options: ["fiz várias", "conheci pessoas mas não foi igual", "até hoje não tive mais nenhuma amiga mulher", "fiquei na minha"], correctIndex: 2 },
+            { q: "por que nunca esqueço seu niver?", options: ["memória boa", "aviso no celular", "por que me importo muito com você", "gosto de datas"], correctIndex: 2 }
+        ];
+
+        function loadMurals() {
+            const muralMain = document.getElementById('mural-fotos');
+            const muralFriend = document.getElementById('friend-mural');
+            photoData.forEach(src => {
+                muralMain.innerHTML += `<div class="foto-card"><img src="${src}"></div>`;
+                muralFriend.innerHTML += `<div class="foto-card"><img src="${src}"></div>`;
+            });
+        }
+        loadMurals();
+
+        function checkPassword() {
+            const pass = document.getElementById('password').value;
+            const hint = document.getElementById('hint-text');
+            const bg = document.getElementById('bg-image');
+
+            if (pass === "01/06/2010") {
+                unlock();
+            } else if (pass === "1010") {
+                showAdmin();
+            } else if (pass === "133") {
+                showFriendAccess();
+            } else {
+                errorCount++;
+                document.getElementById('password').value = '';
+                
+                // 1º erro: Mostra a dica
+                if (errorCount === 1) {
+                    hint.style.display = 'block';
+                    hint.innerText = "dica: IMPORTANTE PARA NOIS 2";
+                }
+
+                // 5º erro: Ativa o plano de fundo
+                if (errorCount >= 5) {
+                    bg.style.opacity = "0.4";
+                }
+
+                // 50º erro: Inicia o Quiz
+                if (errorCount >= 50) {
+                    startQuiz();
+                }
+            }
+        }
+
+        function showFriendAccess() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('friend-screen').style.display = 'flex';
+        }
+
+        function startQuiz() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'flex';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const data = quizData[currentQuestion];
+            document.getElementById('quiz-question').innerText = data.q;
+            const div = document.getElementById('quiz-options');
+            div.innerHTML = '';
+            data.options.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = 'quiz-option'; b.innerText = opt;
+                b.onclick = () => {
+                    const btns = div.querySelectorAll('button');
+                    btns.forEach(btn => btn.disabled = true);
+                    if(i === data.correctIndex) b.classList.add('correct');
+                    else { b.classList.add('wrong'); btns[data.correctIndex].classList.add('correct'); }
+                    setTimeout(() => { 
+                        currentQuestion++; 
+                        if(currentQuestion < quizData.length) showQuestion(); else unlock(); 
+                    }, 1500);
+                };
+                div.appendChild(b);
+            });
+        }
+
+        function unlock() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'flex';
+            document.getElementById('bg-image').style.opacity = "0.2";
+            window.scrollTo(0,0);
+        }
+
+        function saveResponse(res) {
+            let history = JSON.parse(localStorage.getItem('db_amizade') || "[]");
+            history.push({ data: new Date().toLocaleString(), resposta: res });
+            localStorage.setItem('db_amizade', JSON.stringify(history));
+            alert("resposta guardada! ❤️");
+        }
+
+        function showAdmin() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('admin-screen').style.display = 'flex';
+            const list = document.getElementById('admin-list');
+            let history = JSON.parse(localStorage.getItem('db_amizade') || "[]");
+            list.innerHTML = history.length ? history.map(h => `<div style="background:rgba(255,255,255,0.1); margin:5px; padding:10px; border-radius:5px; border-left:3px solid #ff4d4d;"><b>${h.data}</b><br>Escolheu: ${h.resposta}</div>`).join('') : "sem respostas ainda.";
+        }
+    </script>
+</body>
+</html>
